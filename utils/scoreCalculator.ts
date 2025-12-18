@@ -83,18 +83,28 @@ export const calculateNutriScore = (data: NutritionPer100g): { score: NutriScore
 
   // Protein (g)
   const protein = data.proteinGrams || 0;
-  if (protein > 8.0) pPoints += 5;
-  else if (protein > 6.4) pPoints += 4;
-  else if (protein > 4.8) pPoints += 3;
-  else if (protein > 3.2) pPoints += 2;
-  else if (protein > 1.6) pPoints += 1;
+  const getProteinPoints = (g: number) => {
+    if (g > 8.0) return 5;
+    if (g > 6.4) return 4;
+    if (g > 4.8) return 3;
+    if (g > 3.2) return 2;
+    if (g > 1.6) return 1;
+    return 0;
+  };
+  const proteinPoints = getProteinPoints(protein);
+  
+  // Add protein to P points initially
+  pPoints += proteinPoints;
 
   // 3. Final Calculation Rule
-  // If N points >= 11, Protein points are not counted unless FVN points are >= 5
+  // If N points >= 11, Protein points are not counted unless FVN points are > 80% (which is 5 points)
   let finalScore = 0;
+  
   if (nPoints >= 11 && fvn < 80) {
-    finalScore = nPoints - (pPoints - (protein > 1.6 ? Math.floor(protein/1.6) : 0)); 
+    // Exclude protein points from positive score
+    finalScore = nPoints - (pPoints - proteinPoints); 
   } else {
+    // Include all positive points
     finalScore = nPoints - pPoints;
   }
 
@@ -120,8 +130,7 @@ export const calculateHealthScore = (
 ): number => {
   
   // FAIL-SAFE: If ingredients are missing/empty, return 0.
-  // This prevents products from getting a 100/100 score simply because OCR failed.
-  if (!ingredients || ingredients.length === 0) {
+  if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
     return 0;
   }
 
@@ -130,14 +139,17 @@ export const calculateHealthScore = (
 
   // 1. Sugar Penalty
   // Increased severity: Sugar is often the biggest issue
-  const sugarPenalty = sugarGramsPerServing * 3.5;
+  const sugarPenalty = (sugarGramsPerServing || 0) * 3.5;
   if (sugarPenalty > 0) {
     score -= sugarPenalty;
     reasons.push(`-${Math.round(sugarPenalty)} for sugar`);
   }
 
   // 2. Ingredient List Analysis
-  const firstIng = ingredients[0].originalName.toLowerCase();
+  // Safe Access for first ingredient
+  const firstIngObj = ingredients[0];
+  const firstIngName = firstIngObj?.originalName || firstIngObj?.translatedName || "";
+  const firstIng = typeof firstIngName === 'string' ? firstIngName.toLowerCase() : "";
   
   // Expanded list of cheap/unhealthy fillers
   const badStarters = [
@@ -155,23 +167,35 @@ export const calculateHealthScore = (
 
   // Risk Penalty
   let riskCount = 0;
+  let bannedCount = 0;
+  
   ingredients.forEach(ing => {
-      if (ing.riskLevel === 'avoid') {
-          score -= 20;
+      // Explicit check for banned ingredients (populated by AI extraction)
+      if (ing.bannedIn && Array.isArray(ing.bannedIn) && ing.bannedIn.length > 0) {
+        bannedCount++;
+      } else if (ing.riskLevel === 'avoid') {
           riskCount++;
       }
   });
-  if (riskCount > 0) reasons.push(`-${riskCount * 20} for risky additives`);
+
+  if (bannedCount > 0) {
+    score -= (bannedCount * 25);
+    reasons.push(`-${bannedCount * 25} for banned ingredients`);
+  }
+
+  if (riskCount > 0) {
+    score -= (riskCount * 15);
+    reasons.push(`-${riskCount * 15} for risky additives`);
+  }
 
   // Processing Penalty
-  // Ultra-processed foods usually have long lists
   if (ingredients.length > 10) {
       score -= 10;
       reasons.push("-10 for high processing");
   }
 
   // 3. Bonus Points
-  if (macros.protein > 5) {
+  if (macros && macros.protein > 5) {
     score += 5;
   }
 

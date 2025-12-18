@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -10,7 +11,7 @@ export const Footer: React.FC = () => {
           <Link to="/methodology" className="hover:text-red-600">How we calculate scores</Link>
         </div>
         <p className="text-xs text-gray-400">
-          &copy; {new Date().getFullYear()} TruthBite. NOT Medical Advice.
+          &copy; {new Date().getFullYear()} TrueLabel. NOT Medical Advice.
         </p>
       </div>
     </footer>

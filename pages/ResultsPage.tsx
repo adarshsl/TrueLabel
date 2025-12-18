@@ -24,7 +24,7 @@ export const ResultsPage: React.FC = () => {
   }
 
   if (result.category === 'BEAUTY') {
-    return <TruthGlowView result={result} />;
+    return <TruthGlowView result={result} hasFrontImage={hasFrontImage} />;
   }
 
   // Default to Food / TruthBite

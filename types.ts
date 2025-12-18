@@ -32,7 +32,9 @@ export interface MarketingClaim {
 export interface NutritionPer100g {
   energyKJ: number;
   sugarGrams: number;
+  fatGrams?: number;      // Added for fallback calculations
   satFatGrams: number;
+  carbohydratesGrams?: number; // Added for fallback calculations
   sodiumMg: number;
   fiberGrams: number;
   proteinGrams: number;
@@ -49,6 +51,9 @@ export interface MedicineIngredient {
 }
 
 export interface MedicineAnalysis {
+  requiresPrescription: boolean;
+  scheduleClassification?: string; // e.g. "Schedule H", "Schedule X", "OTC"
+  simpleUse: string; // "Relieves fever" instead of "Antipyretic"
   activeIngredients: MedicineIngredient[];
   inactiveIngredients: MedicineIngredient[]; // Excipients
   dosageInfo: string; // "500mg Paracetamol per tablet"
@@ -60,8 +65,10 @@ export interface MedicineAnalysis {
 export interface BeautyIngredient {
   name: string;
   functionCategory: 'Active' | 'Functional' | 'Sensory'; // Active = Niacinamide, Functional = Emulsifier, Sensory = Fragrance
-  description: string;
-  regulatoryNote?: string; // "Restricted in EU", "Common allergen"
+  description: string; // Simplified for layperson
+  riskLevel: 'safe' | 'caution' | 'avoid';
+  bannedIn?: string[];
+  isKeyIngredient?: boolean;
 }
 
 export interface BeautyAnalysis {
@@ -69,6 +76,9 @@ export interface BeautyAnalysis {
   usageContext: 'Leave-on' | 'Rinse-off' | 'Unknown';
   marketingClaims: MarketingClaim[];
   suitableForSensitiveSkin: boolean | null;
+  // New fields for purchasing decisions
+  purchasingConsiderations: string[]; // e.g. "Good for Dry Skin", "Contains Alcohol", "Fragrance-Free"
+  starIngredients: string[]; // Names of the hero ingredients
 }
 
 // --- MAIN RESULT ---

@@ -1,3 +1,4 @@
+
 import React, { forwardRef } from 'react';
 import { AnalysisResult, NutriScore } from '../types';
 import { Logo } from './Logo';
@@ -7,6 +8,14 @@ interface ShareCardProps {
 }
 
 export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(({ result }, ref) => {
+  // Extract food specific data safely
+  const food = result.foodData;
+  
+  // Defaults in case data is missing
+  const healthScore = food?.healthScore ?? 0;
+  const nutriScore = food?.nutriScore;
+  const sugarTeaspoons = food?.sugarTeaspoons ?? 0;
+
   // Use semantic colors for scores (Green = Good, Red = Bad)
   const getHealthScoreColor = (score: number) => {
     if (score >= 70) return 'text-emerald-700 bg-emerald-50 border-emerald-100';
@@ -31,7 +40,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(({ result },
     >
       {/* Header */}
       <div className="flex items-center gap-2 mb-2">
-        <Logo className="w-10 h-10" />
+        <Logo className="w-10 h-10" variant="TruthBite" />
         <h1 className="text-xl font-bold text-gray-900 tracking-tight">TruthBite</h1>
       </div>
 
@@ -48,17 +57,17 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(({ result },
       {/* Metrics Grid */}
       <div className="grid grid-cols-2 gap-4">
         {/* Health Score */}
-        <div className={`p-4 rounded-2xl border flex flex-col items-center justify-center text-center aspect-square ${getHealthScoreColor(result.healthScore)}`}>
-           <span className="text-5xl font-black mb-1 tracking-tighter">{result.healthScore}</span>
+        <div className={`p-4 rounded-2xl border flex flex-col items-center justify-center text-center aspect-square ${getHealthScoreColor(healthScore)}`}>
+           <span className="text-5xl font-black mb-1 tracking-tighter">{healthScore}</span>
            <span className="text-[10px] font-bold uppercase tracking-wider opacity-80">Health Score</span>
         </div>
 
         {/* Nutri-Score */}
         <div className="p-4 rounded-2xl border border-gray-200 bg-white flex flex-col items-center justify-center text-center aspect-square shadow-sm">
-           {result.nutriScore ? (
+           {nutriScore ? (
              <>
-               <span className={`text-4xl font-black text-white w-14 h-14 flex items-center justify-center rounded-xl mb-2 shadow-sm ${nutriScoreColors[result.nutriScore]}`}>
-                 {result.nutriScore}
+               <span className={`text-4xl font-black text-white w-14 h-14 flex items-center justify-center rounded-xl mb-2 shadow-sm ${nutriScoreColors[nutriScore]}`}>
+                 {nutriScore}
                </span>
                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Nutri-Score</span>
              </>
@@ -79,15 +88,15 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(({ result },
         </div>
         
         <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-4xl font-black text-rose-600">{result.sugarTeaspoons}</span>
+          <span className="text-4xl font-black text-rose-600">{sugarTeaspoons}</span>
           <span className="text-lg font-bold text-rose-800">Teaspoons</span>
         </div>
         
         <div className="flex gap-1.5 flex-wrap">
-          {Array.from({ length: Math.min(Math.ceil(result.sugarTeaspoons), 8) }).map((_, i) => (
+          {Array.from({ length: Math.min(Math.ceil(sugarTeaspoons), 8) }).map((_, i) => (
              <div key={i} className="w-8 h-2 bg-rose-500 rounded-full" />
           ))}
-          {result.sugarTeaspoons > 8 && <span className="text-rose-400 text-xs self-center">+</span>}
+          {sugarTeaspoons > 8 && <span className="text-rose-400 text-xs self-center">+</span>}
         </div>
       </div>
 

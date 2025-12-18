@@ -1,10 +1,11 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Info, Table } from 'lucide-react';
+import { ChevronLeft, Info, Table, ShieldCheck, Pill, Sparkles, Utensils, Scan, AlertTriangle } from 'lucide-react';
 
 export const MethodologyPage: React.FC = () => {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'food' | 'medicine' | 'beauty'>('food');
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -13,150 +14,161 @@ export const MethodologyPage: React.FC = () => {
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-600">
           <ChevronLeft />
         </button>
-        <h1 className="text-lg font-bold ml-2">Methodology</h1>
+        <h1 className="text-lg font-bold ml-2">How We Analyze</h1>
       </div>
 
       <div className="flex-1 p-6 max-w-2xl mx-auto w-full text-gray-800 space-y-8">
         
         <section>
-          <h2 className="text-2xl font-bold text-emerald-900 mb-4">Transparency First</h2>
-          <p className="text-gray-600 leading-relaxed mb-4">
-            At TruthBite, we don't guess. We use strict, transparent algorithms to calculate every score you see. 
-            We do not accept payment from brands to alter these scores.
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Transparency First</h2>
+          <p className="text-gray-600 leading-relaxed mb-6">
+            TrueLabel uses a <strong>Hybrid Truth Engine</strong>. We use AI only to read the label (extraction). 
+            All risk assessments, scoring, and classifications are performed by <strong>strict, open-source code algorithms</strong> to ensure consistency.
           </p>
         </section>
 
-        <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            1. Nutri-Score (A–E)
-          </h3>
-          <p className="text-sm text-gray-600 mb-6">
-            We use the standard <strong>European Nutri-Score algorithm</strong>. This score is calculated using nutritional values <strong>per 100g</strong> of the product.
-          </p>
-          
-          <div className="mb-6">
-            <h4 className="font-bold text-gray-800 mb-2">The Formula</h4>
-            <div className="bg-gray-100 p-4 rounded-xl text-center font-mono text-sm text-gray-700 border border-gray-200">
-              Final Score = (Negative Points) - (Positive Points)
-            </div>
-          </div>
+        {/* Brand Tabs */}
+        <div className="flex p-1 bg-gray-200 rounded-xl mb-6 shadow-inner">
+           <button 
+             onClick={() => setActiveTab('food')}
+             className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${activeTab === 'food' ? 'bg-white shadow-sm text-red-600' : 'text-gray-500 hover:text-gray-700'}`}
+           >
+             <Utensils size={14} /> TruthBite
+           </button>
+           <button 
+             onClick={() => setActiveTab('medicine')}
+             className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${activeTab === 'medicine' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+           >
+             <Pill size={14} /> TruthDose
+           </button>
+           <button 
+             onClick={() => setActiveTab('beauty')}
+             className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${activeTab === 'beauty' ? 'bg-white shadow-sm text-yellow-600' : 'text-gray-500 hover:text-gray-700'}`}
+           >
+             <Sparkles size={14} /> TruthGlow
+           </button>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-            <div>
-              <h4 className="font-bold text-rose-600 mb-2 text-sm uppercase tracking-wide">Negative Points (0–40)</h4>
-              <p className="text-xs text-gray-500 mb-2">Points are <strong>added</strong> for higher amounts of:</p>
-              <ul className="text-sm space-y-1 text-gray-700 list-disc list-inside">
-                <li>Energy (Calories) <span className="text-gray-400 text-xs">(0-10 pts)</span></li>
-                <li>Sugars <span className="text-gray-400 text-xs">(0-10 pts)</span></li>
-                <li>Saturated Fat <span className="text-gray-400 text-xs">(0-10 pts)</span></li>
-                <li>Sodium (Salt) <span className="text-gray-400 text-xs">(0-10 pts)</span></li>
+        {/* FOOD CONTENT */}
+        {activeTab === 'food' && (
+          <div className="space-y-8 animate-fadeIn">
+            <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+              <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                1. Health Score (0-100)
+              </h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Our primary score penalizes ingredient quality and hidden industrial processing.
+              </p>
+              <ul className="space-y-3 text-sm">
+                <li className="flex gap-3"><span className="font-bold text-emerald-600 whitespace-nowrap">100 pts</span><span>Starting Base Score.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-rose-500 whitespace-nowrap">-3.5 pts</span><span>Per gram of sugar in a single serving.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-rose-500 whitespace-nowrap">-30 pts</span><span>If the 1st ingredient is Sugar, Refined Flour, or Palm Oil.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-rose-500 whitespace-nowrap">-25 pts</span><span>Per ingredient <strong>Banned</strong> in major global regions.</span></li>
+                <li className="flex gap-3"><span className="font-bold text-orange-500 whitespace-nowrap">-15 pts</span><span>Per "Caution" additive (artificial sweeteners, select preservatives).</span></li>
               </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-emerald-600 mb-2 text-sm uppercase tracking-wide">Positive Points (0–15)</h4>
-              <p className="text-xs text-gray-500 mb-2">Points are <strong>subtracted</strong> for higher amounts of:</p>
-              <ul className="text-sm space-y-1 text-gray-700 list-disc list-inside">
-                <li>Fruits, Veg, Nuts % <span className="text-gray-400 text-xs">(0-5 pts)</span></li>
-                <li>Fiber <span className="text-gray-400 text-xs">(0-5 pts)</span></li>
-                <li>Protein <span className="text-gray-400 text-xs">(0-5 pts)</span></li>
-              </ul>
-            </div>
+            </section>
+
+            <section className="bg-white p-6 rounded-2xl border border-blue-50 shadow-sm">
+              <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2">
+                2. Truth vs Hype (Claims)
+              </h3>
+              <p className="text-sm text-gray-600 mb-4">
+                When you upload the front of the pack, we evaluate brand promises against the back-of-pack reality.
+              </p>
+              <div className="grid gap-3">
+                <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100">
+                  <h4 className="text-xs font-black text-emerald-700 uppercase mb-1">Verified</h4>
+                  <p className="text-xs text-emerald-800">Claim matches the technical data (e.g. "Real Fruit" and fruit is a top ingredient).</p>
+                </div>
+                <div className="bg-rose-50 p-3 rounded-lg border border-rose-100">
+                  <h4 className="text-xs font-black text-rose-700 uppercase mb-1">Misleading</h4>
+                  <p className="text-xs text-rose-800">Claim is technically true but hides a bigger issue (e.g. "No Added Sugar" but contains high-calorie fruit concentrates).</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+              <h3 className="text-lg font-bold text-gray-900 mb-2">3. Nutri-Score (A–E)</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">
+                Uses the standard European algorithm (FSA/Santé Publique France) weighing Energy, Sat Fat, Sugar, and Salt against Protein, Fiber, and Fruit/Veg content per 100g.
+              </p>
+            </section>
           </div>
+        )}
 
-          <h4 className="font-bold text-gray-800 mb-3">Grading Scale</h4>
-          <div className="overflow-hidden border border-gray-200 rounded-xl">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 font-semibold text-gray-600 border-b border-gray-200">
-                <tr>
-                  <th className="p-3">Final Score</th>
-                  <th className="p-3">Grade</th>
-                  <th className="p-3">Meaning</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                <tr>
-                  <td className="p-3 font-mono text-gray-500">≤ -1</td>
-                  <td className="p-3"><span className="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold text-xs">A</span></td>
-                  <td className="p-3 text-emerald-700 font-medium">Very Healthy</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-gray-500">0 to 2</td>
-                  <td className="p-3"><span className="bg-emerald-500 text-white px-2 py-0.5 rounded font-bold text-xs">B</span></td>
-                  <td className="p-3 text-emerald-600 font-medium">Healthy</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-gray-500">3 to 10</td>
-                  <td className="p-3"><span className="bg-yellow-400 text-white px-2 py-0.5 rounded font-bold text-xs">C</span></td>
-                  <td className="p-3 text-yellow-700 font-medium">Average</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-gray-500">11 to 18</td>
-                  <td className="p-3"><span className="bg-orange-500 text-white px-2 py-0.5 rounded font-bold text-xs">D</span></td>
-                  <td className="p-3 text-orange-700 font-medium">Low Quality</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-gray-500">≥ 19</td>
-                  <td className="p-3"><span className="bg-rose-600 text-white px-2 py-0.5 rounded font-bold text-xs">E</span></td>
-                  <td className="p-3 text-rose-700 font-medium">Poor Quality</td>
-                </tr>
-              </tbody>
-            </table>
+        {/* MEDICINE CONTENT */}
+        {activeTab === 'medicine' && (
+          <div className="space-y-8 animate-fadeIn">
+            <section className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm">
+              <h3 className="text-xl font-bold text-blue-900 mb-4">Clinical Transparency</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                TruthDose is a translation layer between pharmaceutical jargon and consumer understanding. We never provide medical advice.
+              </p>
+              
+              <div className="space-y-4">
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                  <h4 className="font-bold text-blue-800 text-sm mb-2">Excipient Decoding</h4>
+                  <p className="text-xs text-blue-700 leading-relaxed">
+                    We separate <strong>Active Ingredients</strong> (the drug) from <strong>Inactive Ingredients</strong> (excipients). We flag excipients that are common allergens (like lactose) or restricted in certain markets.
+                  </p>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                  <h4 className="font-bold text-blue-800 text-sm mb-2">Safety Classification</h4>
+                  <p className="text-xs text-blue-700 leading-relaxed">
+                    Our code identifies standard regulatory schedules (e.g. Schedule H, OTC) based on API concentration and local pharmacy guidelines.
+                  </p>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
+        )}
 
-        <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            2. TruthBite Health Score (0-100)
-          </h3>
-          <p className="text-sm text-gray-600 mb-4">
-            While Nutri-Score looks at 100g, our Health Score looks at <strong>ingredient quality</strong> and <strong>serving size</strong>.
-          </p>
-          
-          <ul className="space-y-3 text-sm">
-             <li className="flex gap-3 items-start bg-blue-50 p-2 rounded-lg">
-              <span className="font-bold text-blue-600 whitespace-nowrap">Check</span>
-              <span>If we cannot identify the Ingredient List (e.g., blurry image), the <strong>Score defaults to 0</strong> to prevent false positives.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-emerald-600 whitespace-nowrap">Start</span>
-              <span>Every product starts at <strong>100 points</strong>.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-rose-500 whitespace-nowrap">-3.5 pts</span>
-              <span>For every <strong>1g of sugar</strong> per serving.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-rose-500 whitespace-nowrap">-30 pts</span>
-              <span>If the <strong>first ingredient</strong> is Sugar, Maida, Palm Oil, Glucose Syrup, Maltodextrin, or Liquid Glucose.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-rose-500 whitespace-nowrap">-20 pts</span>
-              <span>For every ingredient flagged as <strong>"Avoid"</strong> (e.g., Trans fats, certain artificial additives).</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-rose-500 whitespace-nowrap">-10 pts</span>
-              <span>If the product is <strong>Ultra-Processed</strong> (contains more than 10 ingredients).</span>
-            </li>
-             <li className="flex gap-3">
-              <span className="font-bold text-emerald-600 whitespace-nowrap">+5 pts</span>
-              <span>Bonus for High Protein (>5g) per serving.</span>
-            </li>
-          </ul>
-        </section>
+        {/* BEAUTY CONTENT */}
+        {activeTab === 'beauty' && (
+           <div className="space-y-8 animate-fadeIn">
+             <section className="bg-white p-6 rounded-2xl border border-yellow-100 shadow-sm">
+               <h3 className="text-xl font-bold text-yellow-900 mb-4">The INCI Decoder</h3>
+               <p className="text-sm text-gray-600 mb-4">
+                 Beauty ingredients (INCI list) are sorted by their biological and chemical purpose, not just the marketing name.
+               </p>
 
-        <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">
-            3. Sugar Spoons
-          </h3>
-          <p className="text-sm text-gray-600">
-            We divide the total grams of sugar per serving by <strong>4.2</strong> (the standard weight of sugar in one teaspoon) to give you a visual representation.
-          </p>
-        </section>
+               <div className="grid gap-4">
+                 <div className="border-l-4 border-emerald-500 pl-4 py-1 bg-emerald-50/30 rounded-r-lg">
+                   <h4 className="font-bold text-emerald-800 text-sm">Active</h4>
+                   <p className="text-xs text-gray-600">Ingredients that treat skin concerns (e.g., Peptides, Retinol, Acids). We check if these are in high enough concentration to be effective.</p>
+                 </div>
+                 <div className="border-l-4 border-blue-400 pl-4 py-1 bg-blue-50/30 rounded-r-lg">
+                   <h4 className="font-bold text-blue-800 text-sm">Functional</h4>
+                   <p className="text-xs text-gray-600">The structure. Emulsifiers, preservatives, and solvents that keep the product stable and safe from bacteria.</p>
+                 </div>
+                 <div className="border-l-4 border-pink-400 pl-4 py-1 bg-pink-50/30 rounded-r-lg">
+                   <h4 className="font-bold text-pink-800 text-sm">Sensory</h4>
+                   <p className="text-xs text-gray-600">Aesthetics only. Dyes, fragrances, and shimmers. These are most likely to cause irritation for sensitive skin.</p>
+                 </div>
+               </div>
+             </section>
 
-        <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl text-sm text-blue-800">
-          <p>
-            <strong>Note:</strong> Our system relies on OCR (reading text from images). If the photo is blurry or the label is damaged, the data extracted might be incomplete, leading to an approximate score.
-          </p>
+             <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+               <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+                 Truth vs Hype (Verification)
+               </h3>
+               <p className="text-sm text-gray-600 leading-relaxed">
+                 Brands often market "Hero Ingredients" (like Aloe Vera) even if they are at the very bottom of the list. TruthGlow checks:
+               </p>
+               <ul className="mt-3 space-y-2 text-xs text-gray-500">
+                 <li className="flex gap-2"><span>•</span><span><strong>Concentration Check:</strong> Is the marketed ingredient in the first 1/3 of the list?</span></li>
+                 <li className="flex gap-2"><span>•</span><span><strong>Risk Cross-check:</strong> Does a "For Sensitive Skin" claim conflict with the presence of Alcohol or Fragrance?</span></li>
+               </ul>
+             </section>
+           </div>
+        )}
+
+        <div className="bg-slate-900 p-6 rounded-2xl text-[10px] text-slate-400 text-center flex flex-col items-center gap-2">
+           <AlertTriangle size={16} className="text-amber-500" />
+           <p className="max-w-xs">
+             TrueLabel is an educational tool. Analysis is based on OCR extraction which can occasionally fail. Always read the physical label before consumption or use.
+           </p>
         </div>
       </div>
     </div>
